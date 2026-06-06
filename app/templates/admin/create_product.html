@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2>Create Product</h2>
+
+   <form method="POST" enctype="multipart/form-data">
+
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+            {{ form.name.label }}
+            {{ form.name(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.description.label }}
+            {{ form.description(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.price.label }}
+            {{ form.price(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.stock.label }}
+            {{ form.stock(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+    {{ form.image.label }}
+    {{ form.image(class="form-control") }}
+</div>
+
+        {{ form.submit(class="btn btn-dark") }}
+
+    </form>
+
+</div>
+
+{% endblock %}
