@@ -8,10 +8,7 @@
 
         <div class="col-md-6">
 
-            <img
-                src="{{ product.image }}"
-                class="img-fluid rounded"
-            >
+            <img src="{{ product.image }}" class="img-fluid rounded">
 
         </div>
 
@@ -29,14 +26,62 @@
                 {{ product.description }}
             </p>
 
-            <button class="btn btn-dark btn-lg">
+            <a href="{{ url_for('shop.add_to_cart', id=product.id) }}" class="btn btn-dark btn-lg">
                 Add To Cart
-            </button>
+            </a>
+
+        </div>
+
+    </div>
+    <hr>
+
+    <h3>Reviews</h3>
+
+    <form method="POST" action="{{ url_for(
+ 'shop.add_review',
+ id=product.id
+ ) }}">
+
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+            {{ form.rating.label }}
+            {{ form.rating(class="form-select") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.comment.label }}
+            {{ form.comment(class="form-control") }}
+        </div>
+
+        {{ form.submit(
+        class="btn btn-dark"
+        ) }}
+
+    </form>
+    {% for review in reviews %}
+
+    <div class="card mt-3">
+
+        <div class="card-body">
+
+            <strong>
+                {{ review.user.username }}
+            </strong>
+
+            <div>
+                ⭐ {{ review.rating }}/5
+            </div>
+
+            <p>
+                {{ review.comment }}
+            </p>
 
         </div>
 
     </div>
 
+    {% endfor %}
 </div>
 
 {% endblock %}

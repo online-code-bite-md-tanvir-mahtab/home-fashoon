@@ -51,6 +51,12 @@
                     <a href="/product/{{ product.id }}" class="btn btn-dark w-100">
                         View Product
                     </a>
+                    <a href="{{ url_for(
+ 'shop.add_to_wishlist',
+ id=product.id
+ ) }}" class="btn btn-outline-danger">
+                        ❤️
+                    </a>
 
                 </div>
 

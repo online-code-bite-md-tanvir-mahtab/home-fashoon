@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2>
+        Order #{{ order.id }}
+    </h2>
+
+    <hr>
+
+    <p>
+        <strong>Name:</strong>
+        {{ order.customer_name }}
+    </p>
+
+    <p>
+        <strong>Phone:</strong>
+        {{ order.phone }}
+    </p>
+
+    <p>
+        <strong>Address:</strong>
+        {{ order.address }}
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+        {% if order.status == "Pending" %}
+        <span class="badge bg-warning">
+
+            {% elif order.status == "Processing" %}
+            <span class="badge bg-info">
+
+                {% elif order.status == "Shipped" %}
+                <span class="badge bg-primary">
+
+                    {% elif order.status == "Delivered" %}
+                    <span class="badge bg-success">
+
+                        {% else %}
+                        <span class="badge bg-danger">
+                            {% endif %}
+
+                            {{ order.status }}
+
+                        </span>
+
+                        <form method="POST" action="{{ url_for('admin.update_order_status', id=order.id) }}">
+
+                            <div class="row">
+
+                                <div class="col-md-4">
+
+                                    <select name="status" class="form-select">
+
+                                        <option>Pending</option>
+
+                                        <option>Processing</option>
+
+                                        <option>Shipped</option>
+
+                                        <option>Delivered</option>
+
+                                        <option>Cancelled</option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="col-md-2">
+
+                                    <button class="btn btn-success">
+                                        Update
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+    </p>
+
+    <p>
+        <strong>Total:</strong>
+        ৳{{ order.total_price }}
+    </p>
+
+    <hr>
+
+    <h4>Items</h4>
+
+    <table class="table">
+
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Qty</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in order.items %}
+
+            <tr>
+
+                <td>
+                    {{ item.product_id }}
+                </td>
+
+                <td>
+                    {{ item.quantity }}
+                </td>
+
+                <td>
+                    ৳{{ item.price }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2>Order Management</h2>
+
+    <table class="table table-striped">
+
+        <thead>
+
+        <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for order in orders %}
+
+        <tr>
+
+            <td>#{{ order.id }}</td>
+
+            <td>
+                {{ order.customer_name }}
+            </td>
+
+            <td>
+                {{ order.phone }}
+            </td>
+
+            <td>
+                ৳{{ order.total_price }}
+            </td>
+
+            <td>
+
+                <span class="badge bg-secondary">
+                    {{ order.status }}
+                </span>
+
+            </td>
+
+            <td>
+
+                <a
+                    href="{{ url_for('admin.order_detail', id=order.id) }}"
+                    class="btn btn-sm btn-dark"
+                >
+                    View
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

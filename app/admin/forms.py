@@ -7,10 +7,16 @@ from wtforms import (
     SubmitField
 )
 from wtforms.validators import DataRequired
+from wtforms import SelectField
 
 
 from flask_wtf.file import FileField
 from flask_wtf.file import FileAllowed
+
+category = SelectField(
+    "Category",
+    coerce=int
+)
 
 class ProductForm(FlaskForm):
 
