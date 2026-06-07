@@ -1,87 +1,231 @@
 {% extends "base.html" %}
 
+{% block title %}{{ product.name }} | FASHION HUB{% endblock %}
+
 {% block content %}
+<style>
+    .product-container {
+        padding-top: 5rem;
+        padding-bottom: 5rem;
+    }
 
-<div class="container py-5">
+    /* --- Image Gallery Styling --- */
+    .product-main-img {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        background-color: #f8f8f8;
+        transition: transform 0.5s ease;
+    }
 
-    <div class="row">
+    /* --- Info Sidebar (Sticky) --- */
+    .product-info-sidebar {
+        position: sticky;
+        top: 120px;
+        height: fit-content;
+    }
 
-        <div class="col-md-6">
+    .product-category-link {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #999;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        display: block;
+    }
 
-            <img src="{{ product.image }}" class="img-fluid rounded">
+    .product-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+    }
 
+    .product-price {
+        font-size: 1.5rem;
+        font-weight: 400;
+        color: #121212;
+        margin-bottom: 2rem;
+    }
+
+    .product-description {
+        font-size: 0.95rem;
+        line-height: 1.8;
+        color: #666;
+        margin-bottom: 2.5rem;
+    }
+
+    /* --- Custom Buttons --- */
+    .btn-add-cart {
+        background-color: #121212;
+        color: white;
+        border: none;
+        border-radius: 0;
+        padding: 1.2rem;
+        width: 100%;
+        font-weight: 700;
+        letter-spacing: 2px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        transition: opacity 0.3s;
+    }
+
+    .btn-add-cart:hover {
+        opacity: 0.8;
+        color: white;
+    }
+
+    /* --- Reviews Section --- */
+    .reviews-section {
+        margin-top: 8rem;
+        border-top: 1px solid #eee;
+        padding-top: 4rem;
+    }
+
+    .review-item {
+        border-bottom: 1px solid #f9f9f9;
+        padding: 2rem 0;
+    }
+
+    .review-meta {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+    }
+
+    .star-rating {
+        color: #121212;
+        font-size: 0.8rem;
+        margin: 0.5rem 0;
+    }
+
+    .review-comment {
+        font-size: 0.95rem;
+        color: #555;
+        line-height: 1.6;
+    }
+
+    .review-form-box {
+        background-color: #fcfcfc;
+        padding: 3rem;
+        border: 1px solid #f0f0f0;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+    }
+</style>
+
+<div class="container product-container">
+    <div class="row g-5">
+        
+        <!-- Left: Product Image -->
+        <div class="col-lg-7">
+            <div class="product-gallery">
+                {% if product.image %}
+                    <img src="{{ url_for('static', filename='uploads/' + product.image) }}" class="product-main-img shadow-sm" alt="{{ product.name }}">
+                {% else %}
+                    <img src="https://picsum.photos/seed/{{product.id}}/900/1200" class="product-main-img shadow-sm">
+                {% endif %}
+            </div>
         </div>
 
-        <div class="col-md-6">
+        <!-- Right: Product Details (Sticky) -->
+        <div class="col-lg-5">
+            <div class="product-info-sidebar">
+                <nav aria-label="breadcrumb">
+                    <a href="/" class="product-category-link">Home <i class="fa-solid fa-chevron-right mx-1 small"></i> Collection</a>
+                </nav>
 
-            <h1>
-                {{ product.name }}
-            </h1>
+                <h1 class="product-name">{{ product.name }}</h1>
+                <div class="product-price">৳{{ "{:,.2f}".format(product.price) }}</div>
 
-            <h3 class="my-3">
-                ৳{{ product.price }}
-            </h3>
+                <div class="product-description">
+                    {{ product.description }}
+                </div>
 
-            <p>
-                {{ product.description }}
-            </p>
+                <!-- Qty Placeholder (Visual Only) -->
+                <div class="mb-4 d-flex align-items-center">
+                    <span class="small fw-bold uppercase tracking-widest me-3">Size:</span>
+                    <select class="form-select border-0 bg-light small w-50" style="font-size: 0.8rem;">
+                        <option>Small</option>
+                        <option selected>Medium</option>
+                        <option>Large</option>
+                        <option>XL</option>
+                    </select>
+                </div>
 
-            <a href="{{ url_for('shop.add_to_cart', id=product.id) }}" class="btn btn-dark btn-lg">
-                Add To Cart
-            </a>
+                <div class="mt-5">
+                    <a href="{{ url_for('shop.add_to_cart', id=product.id) }}" class="btn btn-add-cart">
+                        <i class="fa-solid fa-bag-shopping me-2"></i> Add to Bag
+                    </a>
+                </div>
 
+                <div class="mt-4 text-center">
+                    <p class="small text-muted"><i class="fa-solid fa-truck-fast me-2"></i> Free delivery on orders over ৳5000</p>
+                </div>
+            </div>
         </div>
-
     </div>
-    <hr>
 
-    <h3>Reviews</h3>
-
-    <form method="POST" action="{{ url_for(
- 'shop.add_review',
- id=product.id
- ) }}">
-
-        {{ form.hidden_tag() }}
-
-        <div class="mb-3">
-            {{ form.rating.label }}
-            {{ form.rating(class="form-select") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.comment.label }}
-            {{ form.comment(class="form-control") }}
-        </div>
-
-        {{ form.submit(
-        class="btn btn-dark"
-        ) }}
-
-    </form>
-    {% for review in reviews %}
-
-    <div class="card mt-3">
-
-        <div class="card-body">
-
-            <strong>
-                {{ review.user.username }}
-            </strong>
-
-            <div>
-                ⭐ {{ review.rating }}/5
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+        <div class="row g-5">
+            <!-- Review List -->
+            <div class="col-lg-7">
+                <h3 class="fw-bold mb-5" style="font-family: 'Playfair Display', serif;">REVIEWS ({{ reviews|length }})</h3>
+                
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="review-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="review-meta">{{ review.user.username }}</span>
+                                <span class="text-muted small">Verified Purchase</span>
+                            </div>
+                            <div class="star-rating">
+                                {% for i in range(review.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                                {% for i in range(5 - review.rating) %}<i class="fa-regular fa-star"></i>{% endfor %}
+                            </div>
+                            <p class="review-comment">{{ review.comment }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted italic">Be the first to share your experience with this piece.</p>
+                {% endif %}
             </div>
 
-            <p>
-                {{ review.comment }}
-            </p>
+            <!-- Review Form -->
+            <div class="col-lg-5">
+                <div class="review-form-box">
+                    <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;">Write a Review</h4>
+                    
+                    <form method="POST" action="{{ url_for('shop.add_review', id=product.id) }}">
+                        {{ form.hidden_tag() }}
 
+                        <div class="mb-4">
+                            <label class="form-label-custom">{{ form.rating.label }}</label>
+                            {{ form.rating(class="form-select border-0 bg-white shadow-sm p-3 small") }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label-custom">{{ form.comment.label }}</label>
+                            {{ form.comment(class="form-control border-0 bg-white shadow-sm p-3", placeholder="Share your thoughts...", rows="4") }}
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 py-3 fw-bold tracking-widest rounded-0">
+                            POST REVIEW
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
-
     </div>
-
-    {% endfor %}
 </div>
-
 {% endblock %}

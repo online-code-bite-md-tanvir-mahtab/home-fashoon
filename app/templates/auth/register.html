@@ -1,68 +1,179 @@
 {% extends "base.html" %}
 
-{% block title %}
-Register
-{% endblock %}
+{% block title %}Join the Hub | FASHION HUB{% endblock %}
 
 {% block content %}
+<style>
+    /* --- Split Screen Layout --- */
+    .auth-container {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+    }
 
-<div class="container py-5">
+    .auth-visual {
+        background: url('https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?q=80&w=1000') no-repeat center center;
+        background-size: cover;
+        height: 90vh;
+        width: 50%;
+        display: none; /* Hidden on mobile */
+    }
 
-    <div class="row justify-content-center">
+    .auth-form-side {
+        width: 100%;
+        padding: 4rem;
+    }
 
-        <div class="col-md-6">
+    @media (min-width: 992px) {
+        .auth-visual { display: block; }
+        .auth-form-side { width: 50%; }
+    }
 
-            <div class="card shadow">
+    /* --- Sophisticated Form Styling --- */
+    .auth-header {
+        margin-bottom: 3rem;
+    }
 
-                <div class="card-body p-4">
+    .auth-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        line-height: 1.1;
+    }
 
-                    <h2 class="mb-4 text-center">
-                        Create Account
-                    </h2>
+    .auth-subtitle {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #999;
+        font-weight: 600;
+    }
 
-                    <form method="POST">
+    .form-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        color: #121212;
+        margin-bottom: 0.8rem;
+    }
 
-                        {{ form.hidden_tag() }}
+    .form-control {
+        border-radius: 0;
+        border: none;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 0.8rem 0;
+        font-size: 0.95rem;
+        background: transparent;
+        transition: border-color 0.3s;
+    }
 
-                        <div class="mb-3">
-                            {{ form.username.label(class="form-label") }}
-                            {{ form.username(class="form-control") }}
-                        </div>
+    .form-control:focus {
+        border-bottom-color: #121212;
+        box-shadow: none;
+        outline: none;
+        background: transparent;
+    }
 
-                        <div class="mb-3">
-                            {{ form.email.label(class="form-label") }}
-                            {{ form.email(class="form-control") }}
-                        </div>
+    .btn-auth {
+        background-color: #121212;
+        color: white;
+        border-radius: 0;
+        padding: 1.2rem;
+        width: 100%;
+        font-weight: 700;
+        letter-spacing: 2px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        border: none;
+        transition: opacity 0.3s;
+        margin-top: 2rem;
+    }
 
-                        <div class="mb-3">
-                            {{ form.password.label(class="form-label") }}
-                            {{ form.password(class="form-control") }}
-                        </div>
+    .btn-auth:hover {
+        opacity: 0.8;
+        color: white;
+    }
 
-                        <div class="d-grid">
-                            {{ form.submit(class="btn btn-dark") }}
-                        </div>
+    .auth-footer {
+        margin-top: 2.5rem;
+        font-size: 0.85rem;
+        color: #666;
+    }
 
-                    </form>
+    .auth-footer a {
+        color: #121212;
+        font-weight: 700;
+        text-decoration: none;
+        border-bottom: 1px solid #121212;
+        padding-bottom: 2px;
+    }
 
-                    <div class="mt-3 text-center">
+    /* Error handling style */
+    .error-msg {
+        font-size: 0.7rem;
+        color: #ff4444;
+        margin-top: 5px;
+        display: block;
+    }
+</style>
 
-                        Already have an account?
+<div class="auth-container">
+    <!-- Left: Fashion Visual (Distinct from Login) -->
+    <div class="auth-visual"></div>
 
-                        <a href="{{ url_for('auth.login') }}">
-                            Login
-                        </a>
-
-                    </div>
-
-                </div>
-
+    <!-- Right: Form -->
+    <div class="auth-form-side">
+        <div class="mx-auto" style="max-width: 400px;">
+            <div class="auth-header">
+                <p class="auth-subtitle">Start Your Journey</p>
+                <h1 class="auth-title">Create <br>Account</h1>
             </div>
 
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-4">
+                    <label class="form-label">{{ form.username.label }}</label>
+                    {{ form.username(class="form-control", placeholder="e.g. fashion_lover") }}
+                    {% for error in form.username.errors %}
+                        <span class="error-msg">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">{{ form.email.label }}</label>
+                    {{ form.email(class="form-control", placeholder="email@example.com") }}
+                    {% for error in form.email.errors %}
+                        <span class="error-msg">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">{{ form.password.label }}</label>
+                    {{ form.password(class="form-control", placeholder="Choose a strong password") }}
+                    {% for error in form.password.errors %}
+                        <span class="error-msg">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="small text-muted mt-3">
+                    By joining, you agree to our <a href="#" class="text-dark">Terms of Service</a>.
+                </div>
+
+                {{ form.submit(class="btn-auth") }}
+            </form>
+
+            <div class="auth-footer text-center">
+                <span>Already a member?</span>
+                <a href="{{ url_for('auth.login') }}" class="ms-2">Login Here</a>
+            </div>
+            
+            <div class="mt-5 pt-5 border-top text-center opacity-50">
+                <p class="small tracking-widest text-uppercase">Member of Fashion Hub Collective</p>
+            </div>
         </div>
-
     </div>
-
 </div>
-
 {% endblock %}

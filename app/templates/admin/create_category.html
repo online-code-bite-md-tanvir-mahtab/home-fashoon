@@ -1,31 +1,141 @@
 {% extends "base.html" %}
 
+{% block title %}New Category | Admin{% endblock %}
+
 {% block content %}
+<style>
+    .admin-form-container {
+        max-width: 600px;
+        margin: 6rem auto;
+        padding: 0 1.5rem;
+    }
 
-<div class="container py-5">
+    .form-card {
+        background: white;
+        padding: 3rem;
+        border: 1px solid #f0f0f0;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.02);
+    }
 
-    <h2>Create Category</h2>
+    .admin-eyebrow {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #999;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
 
-    <form method="POST">
+    .admin-page-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 3rem;
+        color: #121212;
+    }
 
-        {{ form.hidden_tag() }}
+    /* --- Luxury Input Styling --- */
+    .form-label-custom {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        color: #121212;
+        margin-bottom: 0.5rem;
+    }
 
-        <div class="mb-3">
+    .form-control-luxury {
+        border-radius: 0;
+        border: none;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 0.8rem 0;
+        font-size: 1.1rem;
+        background: transparent;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
 
-            {{ form.name.label }}
+    .form-control-luxury:focus {
+        border-bottom-color: #121212;
+        box-shadow: none;
+        outline: none;
+    }
 
-            {{ form.name(
-                class="form-control"
-            ) }}
+    /* --- Buttons --- */
+    .btn-save {
+        background-color: #121212;
+        color: white;
+        border: none;
+        border-radius: 0;
+        padding: 1.2rem 2.5rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        transition: all 0.3s;
+    }
 
-        </div>
+    .btn-save:hover {
+        background-color: #c5a059; /* Gold accent */
+        color: white;
+    }
 
-        {{ form.submit(
-            class="btn btn-dark"
-        ) }}
+    .btn-cancel {
+        color: #999;
+        text-decoration: none;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
 
-    </form>
+    .btn-cancel:hover {
+        color: #ff4444;
+    }
 
+    .helper-text {
+        font-size: 0.75rem;
+        color: #aaa;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="admin-form-container">
+    <!-- Breadcrumb-style meta -->
+    <span class="admin-eyebrow">Catalog Management</span>
+    <h1 class="admin-page-title">Create New Category</h1>
+
+    <div class="form-card">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-5">
+                <label class="form-label-custom">{{ form.name.label }}</label>
+                {{ form.name(class="form-control-luxury", placeholder="e.g. Summer Essentials") }}
+                <p class="helper-text">Give this category a clear, customer-facing name.</p>
+                
+                {% for error in form.name.errors %}
+                    <span class="text-danger small mt-2 d-block">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between pt-4">
+                <a href="{{ url_for('admin.categories') }}" class="btn-cancel">
+                    <i class="fa-solid fa-arrow-left me-1 small"></i> Cancel
+                </a>
+                
+                <button type="submit" class="btn-save shadow-sm">
+                    Publish Category
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Security Footer -->
+    <div class="mt-5 text-center opacity-50">
+        <p class="small text-muted"><i class="fa-solid fa-shield-halved me-2"></i> Authorized Administrative Access Only</p>
+    </div>
 </div>
-
 {% endblock %}

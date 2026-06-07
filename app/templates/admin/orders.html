@@ -1,73 +1,202 @@
 {% extends "base.html" %}
 
+{% block title %}Order Management | Admin{% endblock %}
+
 {% block content %}
+<style>
+    .admin-container {
+        max-width: 1200px;
+        margin: 4rem auto;
+        padding: 0 1.5rem;
+    }
 
-<div class="container py-5">
+    .admin-header {
+        margin-bottom: 3.5rem;
+    }
 
-    <h2>Order Management</h2>
+    .admin-eyebrow {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #999;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
 
-    <table class="table table-striped">
+    .admin-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        color: #121212;
+    }
 
-        <thead>
+    /* --- Management Table Card --- */
+    .table-card {
+        background: white;
+        border: 1px solid #eee;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.02);
+        overflow: hidden;
+    }
 
-        <tr>
-            <th>ID</th>
-            <th>Customer</th>
-            <th>Phone</th>
-            <th>Total</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
+    .table {
+        margin-bottom: 0;
+    }
 
-        </thead>
+    .table thead th {
+        background-color: #fafafa;
+        border-bottom: 1px solid #eee;
+        padding: 1.2rem 1.5rem;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 700;
+        color: #888;
+    }
 
-        <tbody>
+    .table tbody tr {
+        transition: background 0.3s;
+    }
 
-        {% for order in orders %}
+    .table tbody tr:hover {
+        background-color: #fcfcfc;
+    }
 
-        <tr>
+    .table tbody td {
+        padding: 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f8f8f8;
+        font-size: 0.9rem;
+    }
 
-            <td>#{{ order.id }}</td>
+    /* --- Data Styling --- */
+    .order-ref {
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 700;
+        color: #aaa;
+    }
 
-            <td>
-                {{ order.customer_name }}
-            </td>
+    .customer-name {
+        font-weight: 600;
+        color: #121212;
+        display: block;
+    }
 
-            <td>
-                {{ order.phone }}
-            </td>
+    .customer-phone {
+        font-size: 0.75rem;
+        color: #999;
+    }
 
-            <td>
-                ৳{{ order.total_price }}
-            </td>
+    .order-total {
+        font-weight: 700;
+        color: #121212;
+    }
 
-            <td>
+    /* --- Dynamic Status Pills --- */
+    .status-pill {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+    }
 
-                <span class="badge bg-secondary">
-                    {{ order.status }}
-                </span>
+    .status-pending { background: #fff9e6; color: #d4a017; }
+    .status-processing { background: #e6f7ff; color: #1890ff; }
+    .status-shipped { background: #f9f0ff; color: #722ed1; }
+    .status-delivered { background: #f6ffed; color: #52c41a; }
+    .status-cancelled { background: #fff1f0; color: #f5222d; }
 
-            </td>
+    /* --- Action Button --- */
+    .btn-view-details {
+        background-color: transparent;
+        color: #121212;
+        border: 1px solid #121212;
+        border-radius: 0;
+        padding: 6px 15px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
 
-            <td>
+    .btn-view-details:hover {
+        background-color: #121212;
+        color: white;
+    }
 
-                <a
-                    href="{{ url_for('admin.order_detail', id=order.id) }}"
-                    class="btn btn-sm btn-dark"
-                >
-                    View
-                </a>
+    .empty-state {
+        padding: 6rem 0;
+        text-align: center;
+        color: #ccc;
+    }
+</style>
 
-            </td>
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header d-flex justify-content-between align-items-end">
+        <div>
+            <span class="admin-eyebrow">Operations Management</span>
+            <h1 class="admin-title display-4">Order Ledger</h1>
+        </div>
+        <div class="text-end">
+            <p class="small text-muted mb-0">Total Orders: <strong>{{ orders|length }}</strong></p>
+        </div>
+    </div>
 
-        </tr>
-
-        {% endfor %}
-
-        </tbody>
-
-    </table>
-
+    <!-- Management Card -->
+    <div class="table-card">
+        {% if orders %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 150px;">Reference</th>
+                            <th>Customer Info</th>
+                            <th>Order Value</th>
+                            <th>Fulfillment Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>
+                                <span class="order-ref">#FSHN-{{ "%04d" | format(order.id) }}</span>
+                            </td>
+                            <td>
+                                <span class="customer-name">{{ order.customer_name }}</span>
+                                <span class="customer-phone">{{ order.phone }}</span>
+                            </td>
+                            <td>
+                                <span class="order-total">৳{{ "{:,.2f}".format(order.total_price) }}</span>
+                            </td>
+                            <td>
+                                {% set status = order.status|lower %}
+                                <span class="status-pill status-{{ status if status in ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] else 'pending' }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin.order_detail', id=order.id) }}" class="btn-view-details">
+                                    Manage Details
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-inbox display-1 mb-4 opacity-25"></i>
+                <h3 class="fw-light">The ledger is currently empty.</h3>
+                <p class="small">New customer orders will appear here automatically.</p>
+            </div>
+        {% endif %}
+    </div>
 </div>
-
 {% endblock %}

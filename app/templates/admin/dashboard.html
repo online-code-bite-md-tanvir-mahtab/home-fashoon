@@ -1,130 +1,258 @@
 {% extends "base.html" %}
 
+{% block title %}Executive Dashboard | Admin{% endblock %}
+
 {% block content %}
+<style>
+    .dashboard-wrapper {
+        background-color: #fcfcfc;
+        min-height: 100vh;
+        padding: 4rem 0;
+    }
 
-<div class="container py-5">
+    .dashboard-header {
+        margin-bottom: 3rem;
+    }
 
-    <h1 class="mb-4">
-        Admin Dashboard
-    </h1>
+    .admin-eyebrow {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #999;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
 
-    <div class="row">
+    .admin-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        color: #121212;
+    }
 
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Total Products</h5>
-                    <h2>{{ total_products }}</h2>
+    /* --- Stats Cards --- */
+    .stat-card {
+        background: white;
+        border: 1px solid #eee;
+        padding: 2rem;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .stat-card:hover {
+        border-color: #c5a059;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+
+    .stat-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #999;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .stat-value {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 2rem;
+        color: #121212;
+        margin: 0;
+    }
+
+    .stat-icon {
+        color: #c5a059;
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
+
+    /* --- Chart Container --- */
+    .chart-card {
+        background: white;
+        border: 1px solid #eee;
+        padding: 2.5rem;
+        margin-top: 2rem;
+    }
+
+    /* --- Status Pills --- */
+    .status-pill {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+    }
+    .status-pending { background: #fff9e6; color: #d4a017; }
+    .status-shipped { background: #e6f7ff; color: #1890ff; }
+    .status-delivered { background: #f6ffed; color: #52c41a; }
+
+    /* --- Table Styling --- */
+    .table-luxury {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 0;
+        overflow: hidden;
+    }
+
+    .table-luxury thead th {
+        background: #fafafa;
+        border-bottom: 1px solid #eee;
+        padding: 1rem 1.5rem;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #999;
+    }
+
+    .table-luxury tbody td {
+        padding: 1.2rem 1.5rem;
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="container">
+        <!-- Header -->
+        <div class="dashboard-header d-flex justify-content-between align-items-end">
+            <div>
+                <span class="admin-eyebrow">Enterprise Overview</span>
+                <h1 class="admin-title display-4">Business Hub</h1>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.create_product') }}" class="btn btn-dark rounded-0 px-4 py-2 small fw-bold tracking-widest">
+                    <i class="fa-solid fa-plus me-2"></i> ADD PRODUCT
+                </a>
+            </div>
+        </div>
+
+        <!-- High-Level Stats -->
+        <div class="row g-4">
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-shirt stat-icon"></i>
+                    <span class="stat-label">Inventory</span>
+                    <h2 class="stat-value">{{ total_products }}</h2>
+                    <p class="small text-muted mt-2 mb-0">Total Live Items</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-users stat-icon"></i>
+                    <span class="stat-label">Collective</span>
+                    <h2 class="stat-value">{{ total_users }}</h2>
+                    <p class="small text-muted mt-2 mb-0">Registered Members</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-bag-shopping stat-icon"></i>
+                    <span class="stat-label">Orders</span>
+                    <h2 class="stat-value">{{ total_orders }}</h2>
+                    <p class="small text-muted mt-2 mb-0">Processed to date</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-coins stat-icon"></i>
+                    <span class="stat-label">Revenue</span>
+                    <h2 class="stat-value">৳{{ "{:,.0f}".format(total_sales) }}</h2>
+                    <p class="small text-success mt-2 mb-0"><i class="fa-solid fa-arrow-trend-up me-1"></i> Gross Volume</p>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Total Users</h5>
-                    <h2>{{ total_users }}</h2>
+        <div class="row mt-4">
+            <!-- Analytics Chart -->
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold m-0" style="font-family: 'Playfair Display', serif;">Sales Performance</h4>
+                        <span class="badge bg-light text-dark border p-2 fw-normal">Last 30 Days</span>
+                    </div>
+                    <canvas id="salesChart" height="280"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="col-lg-4">
+                <div class="chart-card h-100">
+                    <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;">Recent Orders</h4>
+                    
+                    {% for order in recent_orders %}
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <div>
+                            <p class="mb-0 fw-bold">#FSHN-{{ order.id }}</p>
+                            <p class="small text-muted mb-0">{{ order.customer_name }}</p>
+                        </div>
+                        <div class="text-end">
+                            <p class="mb-1 fw-bold">৳{{ "{:,.0f}".format(order.total_price) }}</p>
+                            <span class="status-pill status-{{ order.status|lower }}">{{ order.status }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <a href="#" class="text-dark small fw-bold tracking-widest text-decoration-none">VIEW ALL ORDERS <i class="fa-solid fa-arrow-right ms-1"></i></a>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Total Orders</h5>
-                    <h2>{{ total_orders }}</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Total Revenue</h5>
-                    <h2>৳{{ "%.2f"|format(total_sales) }}</h2>
-                </div>
-            </div>
-        </div>
-
     </div>
-
-    <div class="mt-5">
-
-        <h3>
-            Recent Orders
-        </h3>
-
-        <table class="table">
-
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Customer</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for order in recent_orders %}
-
-                <tr>
-
-                    <td>#{{ order.id }}</td>
-
-                    <td>
-                        {{ order.customer_name }}
-                    </td>
-
-                    <td>
-                        ৳{{ order.total_price }}
-                    </td>
-
-                    <td>
-                        {{ order.status }}
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
 </div>
 
+<!-- Chart.js Setup -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<canvas id="salesChart"></canvas>
-
 <script>
-
     fetch("/admin/sales-data")
         .then(response => response.json())
         .then(data => {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // Create a elegant gradient for the line
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(197, 160, 89, 0.2)');
+            gradient.addColorStop(1, 'rgba(197, 160, 89, 0.0)');
 
-            new Chart(
-                document.getElementById(
-                    "salesChart"
-                ),
-                {
-                    type: "line",
-                    data: {
-                        labels: data.labels,
-                        datasets: [{
-                            label: "Sales",
-                            data: data.values
-                        }]
+            new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: "Daily Revenue",
+                        data: data.values,
+                        borderColor: "#121212", // Clean black line
+                        borderWidth: 2,
+                        fill: true,
+                        backgroundColor: gradient,
+                        tension: 0.4, // Smoother curves
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: "#c5a059",
+                        pointHoverBorderColor: "#fff",
+                        pointHoverBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f5f5f5' },
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        }
                     }
                 }
-            );
-
+            });
         });
-
 </script>
-
 {% endblock %}

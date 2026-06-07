@@ -1,52 +1,137 @@
 {% extends "base.html" %}
 
+{% block title %}My Orders | FASHION HUB{% endblock %}
+
 {% block content %}
+<style>
+    .orders-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 4rem 1rem;
+    }
 
-<div class="container py-5">
+    .orders-header {
+        margin-bottom: 4rem;
+        text-align: center;
+    }
 
-    <h2>My Orders</h2>
+    .order-card {
+        background: white;
+        border: 1px solid #eee;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+    }
 
-    <table class="table">
+    .order-card:hover {
+        border-color: #121212;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Date</th>
-            </tr>
-        </thead>
+    .order-meta-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #999;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
 
-        <tbody>
+    .order-id {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #121212;
+    }
 
-            {% for order in orders %}
+    /* Status Badges */
+    .status-pill {
+        display: inline-block;
+        padding: 4px 16px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+    }
 
-            <tr>
+    .status-pending { background-color: #fff9e6; color: #d4a017; }
+    .status-shipped { background-color: #e6f7ff; color: #1890ff; }
+    .status-delivered { background-color: #f6ffed; color: #52c41a; }
+    .status-cancelled { background-color: #fff1f0; color: #f5222d; }
 
-                <td>
-                    #{{ order.id }}
-                </td>
+    .btn-details {
+        background: none;
+        border: 1px solid #121212;
+        color: #121212;
+        padding: 10px 25px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
 
-                <td>
-                    ৳{{ order.total_price }}
-                </td>
+    .btn-details:hover {
+        background: #121212;
+        color: white;
+    }
 
-                <td>
-                    {{ order.status }}
-                </td>
+    .empty-state {
+        padding: 5rem 0;
+        text-align: center;
+    }
+</style>
 
-                <td>
-                    {{ order.created_at }}
-                </td>
+<div class="orders-wrapper">
+    <div class="orders-header">
+        <h1 class="display-5 fw-bold" style="font-family: 'Playfair Display', serif;">ORDER HISTORY</h1>
+        <p class="text-muted small uppercase tracking-widest">Manage and track your signature pieces</p>
+    </div>
 
-            </tr>
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="row align-items-center">
+                <!-- ID & Date -->
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <span class="order-meta-label">Reference</span>
+                    <span class="order-id">#FSHN-{{ order.id }}</span>
+                    <div class="text-muted small mt-1">{{ order.created_at.strftime('%B %d, %Y') }}</div>
+                </div>
 
-            {% endfor %}
+                <!-- Status -->
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <span class="order-meta-label">Status</span>
+                    {% set status = order.status|lower %}
+                    <span class="status-pill status-{{ status if status in ['pending', 'shipped', 'delivered', 'cancelled'] else 'pending' }}">
+                        {{ order.status }}
+                    </span>
+                </div>
 
-        </tbody>
+                <!-- Total -->
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <span class="order-meta-label">Amount</span>
+                    <span class="fw-bold fs-5">৳{{ "{:,.2f}".format(order.total_price) }}</span>
+                </div>
 
-    </table>
-
+                <!-- Action -->
+                <div class="col-md-3 text-md-end">
+                    <a href="#" class="btn-details">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <i class="fa-solid fa-box-open display-1 text-light mb-4"></i>
+            <h3 class="fw-light mb-4">No orders placed yet.</h3>
+            <a href="/" class="btn btn-dark btn-pill px-5">Start Shopping</a>
+        </div>
+    {% endif %}
 </div>
-
 {% endblock %}

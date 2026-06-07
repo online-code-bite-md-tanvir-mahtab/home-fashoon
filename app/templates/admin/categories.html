@@ -1,51 +1,165 @@
 {% extends "base.html" %}
 
+{% block title %}Manage Categories | Admin{% endblock %}
+
 {% block content %}
+<style>
+    .admin-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 4rem 1rem;
+    }
 
-<div class="container py-5">
+    .admin-header {
+        margin-bottom: 3rem;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 2rem;
+    }
 
-    <div class="d-flex justify-content-between">
+    .admin-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        letter-spacing: -1px;
+    }
 
-        <h2>Categories</h2>
+    /* --- Management Card --- */
+    .management-card {
+        background: white;
+        border: 1px solid #f0f0f0;
+        padding: 0; /* Table will fill the space */
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    }
 
-        <a
-            href="{{ url_for('admin.create_category') }}"
-            class="btn btn-dark"
-        >
-            Add Category
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background-color: #fafafa;
+        border-bottom: 1px solid #eee;
+        padding: 1.2rem 1.5rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 700;
+        color: #999;
+    }
+
+    .table tbody td {
+        padding: 1.5rem;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f9f9f9;
+    }
+
+    .category-name {
+        font-weight: 600;
+        color: #121212;
+        font-size: 1rem;
+    }
+
+    .category-id {
+        font-family: 'Courier New', Courier, monospace;
+        color: #aaa;
+        font-size: 0.8rem;
+    }
+
+    /* --- Buttons --- */
+    .btn-add-category {
+        background-color: #121212;
+        color: white;
+        border-radius: 0;
+        padding: 10px 25px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        transition: all 0.3s;
+        border: none;
+    }
+
+    .btn-add-category:hover {
+        background-color: #c5a059; /* Gold accent */
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .action-icon {
+        color: #ccc;
+        margin-left: 15px;
+        transition: color 0.3s;
+        text-decoration: none;
+    }
+
+    .action-icon:hover {
+        color: #121212;
+    }
+
+    .action-icon.delete:hover {
+        color: #ff4444;
+    }
+
+    /* --- Empty State --- */
+    .empty-state {
+        padding: 5rem;
+        text-align: center;
+        color: #ccc;
+    }
+</style>
+
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header d-flex justify-content-between align-items-end">
+        <div>
+            <nav aria-label="breadcrumb">
+                <p class="small text-muted uppercase tracking-widest mb-2">Admin Dashboard</p>
+            </nav>
+            <h1 class="admin-title display-5">Categories</h1>
+        </div>
+        
+        <a href="{{ url_for('admin.create_category') }}" class="btn-add-category">
+            <i class="fa-solid fa-plus me-2"></i> Add New Category
         </a>
-
     </div>
 
-    <table class="table mt-4">
-
-        <thead>
-
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-        </tr>
-
-        </thead>
-
-        <tbody>
-
-        {% for category in categories %}
-
-        <tr>
-
-            <td>{{ category.id }}</td>
-
-            <td>{{ category.name }}</td>
-
-        </tr>
-
-        {% endfor %}
-
-        </tbody>
-
-    </table>
-
+    <!-- Management Table -->
+    <div class="management-card">
+        {% if categories %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 150px;">Ref ID</th>
+                            <th>Category Name</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <tr>
+                            <td>
+                                <span class="category-id">#CAT-{{ "%03d" | format(category.id) }}</span>
+                            </td>
+                            <td>
+                                <span class="category-name">{{ category.name }}</span>
+                            </td>
+                            <td class="text-end">
+                                <!-- Even if you don't have these routes yet, styling them now makes the UI look professional -->
+                                <a href="#" class="action-icon" title="Edit Category"><i class="fa-solid fa-pen-to-square"></i></a>
+                                <a href="#" class="action-icon delete" title="Delete Category"><i class="fa-solid fa-trash-can"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-layer-group display-1 mb-4"></i>
+                <h4>No categories found</h4>
+                <p class="small">Start by adding your first product category.</p>
+            </div>
+        {% endif %}
+    </div>
 </div>
-
 {% endblock %}

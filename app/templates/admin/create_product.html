@@ -1,44 +1,220 @@
 {% extends "base.html" %}
 
+{% block title %}Add New Piece | Admin{% endblock %}
+
 {% block content %}
+<style>
+    .admin-product-wrapper {
+        max-width: 1100px;
+        margin: 4rem auto;
+        padding: 0 1.5rem;
+    }
 
-<div class="container py-5">
+    .admin-header-section {
+        margin-bottom: 3rem;
+    }
 
-    <h2>Create Product</h2>
+    .admin-eyebrow {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #999;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
 
-   <form method="POST" enctype="multipart/form-data">
+    .admin-page-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 700;
+        color: #121212;
+    }
 
+    /* --- Form Card Layout --- */
+    .form-main-card {
+        background: white;
+        border: 1px solid #f0f0f0;
+        padding: 3rem;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+    }
+
+    .form-label-custom {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        color: #121212;
+        margin-bottom: 0.8rem;
+        display: block;
+    }
+
+    /* --- Luxury Input Styling --- */
+    .input-luxury {
+        border-radius: 0;
+        border: none;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 0.8rem 0;
+        font-size: 1rem;
+        background: transparent;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    .input-luxury:focus {
+        border-bottom-color: #121212;
+        box-shadow: none;
+        outline: none;
+    }
+
+    .textarea-luxury {
+        border: 1px solid #e0e0e0;
+        padding: 1rem;
+        font-size: 0.95rem;
+        width: 100%;
+        border-radius: 0;
+        min-height: 150px;
+    }
+
+    .textarea-luxury:focus {
+        border-color: #121212;
+        outline: none;
+    }
+
+    /* --- File Upload Area --- */
+    .custom-file-upload {
+        border: 2px dashed #e0e0e0;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: #fafafa;
+    }
+
+    .custom-file-upload:hover {
+        border-color: #c5a059;
+        background: #fff;
+    }
+
+    /* --- Buttons --- */
+    .btn-publish {
+        background-color: #121212;
+        color: white;
+        border: none;
+        border-radius: 0;
+        padding: 1.2rem 3rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        transition: all 0.3s;
+    }
+
+    .btn-publish:hover {
+        background-color: #c5a059;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-discard {
+        color: #999;
+        text-decoration: none;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+
+    .section-divider {
+        height: 1px;
+        background: #eee;
+        margin: 2.5rem 0;
+    }
+</style>
+
+<div class="admin-product-wrapper">
+    <div class="admin-header-section">
+        <span class="admin-eyebrow">Inventory Management</span>
+        <h1 class="admin-page-title">Add New Product</h1>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
         {{ form.hidden_tag() }}
 
-        <div class="mb-3">
-            {{ form.name.label }}
-            {{ form.name(class="form-control") }}
+        <div class="row g-5">
+            <!-- Left Column: Core Info -->
+            <div class="col-lg-7">
+                <div class="form-main-card">
+                    <div class="mb-4">
+                        <label class="form-label-custom">{{ form.name.label }}</label>
+                        {{ form.name(class="input-luxury", placeholder="e.g. Silk Evening Gown") }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label-custom">{{ form.price.label }}</label>
+                            <div class="d-flex align-items-center">
+                                <span class="me-2 text-muted">৳</span>
+                                {{ form.price(class="input-luxury", placeholder="0.00") }}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label-custom">{{ form.stock.label }}</label>
+                            {{ form.stock(class="input-luxury", placeholder="Total items available") }}
+                        </div>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <div class="mb-2">
+                        <label class="form-label-custom">{{ form.description.label }}</label>
+                        {{ form.description(class="textarea-luxury", placeholder="Describe the materials, fit, and style story...") }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Visuals & Submission -->
+            <div class="col-lg-5">
+                <div class="form-main-card">
+                    <h5 class="form-label-custom mb-4">Product Imagery</h5>
+                    
+                    <div class="mb-4">
+                        <div class="custom-file-upload shadow-sm rounded">
+                            <i class="fa-solid fa-cloud-arrow-up display-6 mb-3 text-muted"></i>
+                            <p class="small text-muted mb-0">Select high-resolution product shot</p>
+                            {{ form.image(class="form-control form-control-sm mt-3 border-0 bg-transparent") }}
+                        </div>
+                        <p class="helper-text small text-muted mt-2">Recommended size: 900x1200px (3:4 ratio).</p>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <div class="status-box bg-light p-3 mb-4 border">
+                        <p class="small mb-0 text-muted">
+                            <i class="fa-solid fa-circle-info me-2"></i> 
+                            New products are published as <strong>Active</strong> by default.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn-publish w-100 mb-3 shadow">
+                        Add to Collection
+                    </button>
+                    
+                    <div class="text-center">
+                        <a href="{{ url_for('admin.categories') }}" class="btn-discard">
+                            Discard Draft
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Guidance Footer -->
+                <div class="mt-4 p-4 border border-warning rounded" style="background-color: #fffdf5;">
+                    <h6 class="small fw-bold text-uppercase tracking-widest"><i class="fa-solid fa-lightbulb me-2 text-warning"></i> Admin Tip</h6>
+                    <p class="small text-muted mb-0">High-quality photography is the secret to conversion. Ensure images have consistent lighting.</p>
+                </div>
+            </div>
         </div>
-
-        <div class="mb-3">
-            {{ form.description.label }}
-            {{ form.description(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.price.label }}
-            {{ form.price(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.stock.label }}
-            {{ form.stock(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-    {{ form.image.label }}
-    {{ form.image(class="form-control") }}
-</div>
-
-        {{ form.submit(class="btn btn-dark") }}
-
     </form>
-
 </div>
-
 {% endblock %}

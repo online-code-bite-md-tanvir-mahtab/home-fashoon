@@ -1,0 +1,42 @@
+:root {
+    --luxury-black: #1a1a1a;
+    --soft-white: #fafafa;
+    --muted-gold: #c5a059;
+}
+
+body {
+    background-color: var(--soft-white);
+    color: var(--luxury-black);
+    font-family: 'Inter', sans-serif;
+}
+
+h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+}
+
+/* Fix: Smooth Hover for Product Cards */
+.product-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none !important;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+}
+
+/* Fix: Modern Rounded Buttons */
+.btn-primary {
+    background-color: var(--luxury-black);
+    color: white;
+    padding: 12px 30px;
+    border-radius: 50px; /* Fully rounded */
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: var(--muted-gold);
+    transform: scale(1.05);
+}

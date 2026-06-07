@@ -1,34 +1,183 @@
 {% extends "base.html" %}
 
+{% block title %}Checkout | FASHION HUB{% endblock %}
+
 {% block content %}
+<style>
+    .checkout-container {
+        max-width: 1100px;
+    }
 
-<div class="container py-5">
+    .form-section {
+        padding-right: 3rem;
+    }
 
-    <h2>Checkout</h2>
+    .form-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
 
-    <form method="POST">
+    .form-control {
+        border-radius: 0;
+        border: 1px solid #e0e0e0;
+        padding: 0.8rem 1rem;
+        font-size: 0.9rem;
+        transition: border-color 0.3s;
+    }
 
-        {{ form.hidden_tag() }}
+    .form-control:focus {
+        border-color: #121212;
+        box-shadow: none;
+        outline: none;
+    }
 
-        <div class="mb-3">
-            {{ form.customer_name.label }}
-            {{ form.customer_name(class="form-control") }}
+    .order-summary-box {
+        background-color: #f9f9f9;
+        padding: 2.5rem;
+        position: sticky;
+        top: 100px;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .checkout-btn {
+        background-color: #121212;
+        color: white;
+        border: none;
+        border-radius: 0;
+        padding: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        font-size: 0.85rem;
+        transition: opacity 0.3s;
+    }
+
+    .checkout-btn:hover {
+        opacity: 0.8;
+        color: white;
+    }
+
+    .breadcrumb-custom {
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+    }
+</style>
+
+<div class="container checkout-container py-5">
+    <!-- Progress Indicator -->
+    <nav class="breadcrumb-custom text-center text-muted">
+        <span>Bag</span> <span class="mx-2">/</span>
+        <span class="text-dark fw-bold">Checkout</span> <span class="mx-2">/</span>
+        <span>Payment</span>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Left: Form -->
+        <div class="col-lg-7 form-section">
+            <h2 class="h3 fw-bold mb-4" style="font-family: 'Playfair Display', serif;">SHIPPING DETAILS</h2>
+            
+            <form method="POST" class="needs-validation">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-4">
+                    <label class="form-label">{{ form.customer_name.label }}</label>
+                    {{ form.customer_name(class="form-control", placeholder="Full Name") }}
+                    {% for error in form.customer_name.errors %}
+                        <span class="text-danger small">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">{{ form.phone.label }}</label>
+                    {{ form.phone(class="form-control", placeholder="+880 1XXX-XXXXXX") }}
+                    {% for error in form.phone.errors %}
+                        <span class="text-danger small">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">{{ form.address.label }}</label>
+                    {{ form.address(class="form-control", rows="3", placeholder="Street address, City, Area") }}
+                    {% for error in form.address.errors %}
+                        <span class="text-danger small">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="d-none d-lg-block mt-5">
+                    <p class="text-muted small">
+                        <i class="fa-solid fa-lock me-2"></i> Your personal data will be used to process your order and support your experience throughout this website.
+                    </p>
+                </div>
+                
+                <!-- Hidden Submit (triggered by the design button in sidebar) -->
+                {{ form.submit(class="d-none", id="real-submit") }}
+            </form>
         </div>
 
-        <div class="mb-3">
-            {{ form.phone.label }}
-            {{ form.phone(class="form-control") }}
+        <!-- Right: Summary -->
+        <div class="col-lg-5">
+            <div class="order-summary-box">
+                <h4 class="fw-bold mb-4">YOUR ORDER</h4>
+
+                <!-- We assume cart_items is passed to this template too -->
+                {% if cart_items %}
+                    <div class="mb-4" style="max-height: 200px; overflow-y: auto;">
+                        {% set total = namespace(value=0) %}
+                        {% for id, item in cart_items.items() %}
+                            {% set total.value = total.value + (item.price * item.quantity) %}
+                            <div class="d-flex justify-content-between mb-3 small">
+                                <span>{{ item.name }} (x{{ item.quantity }})</span>
+                                <span>৳{{ item.price * item.quantity }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <hr>
+
+                    <div class="summary-item mt-3">
+                        <span>Subtotal</span>
+                        <span>৳{{ total.value }}</span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Standard Shipping</span>
+                        <span class="text-success">Free</span>
+                    </div>
+
+                    <div class="summary-item fw-bold border-top pt-3 mt-3 fs-5">
+                        <span>Total</span>
+                        <span>৳{{ total.value }}</span>
+                    </div>
+
+                    <!-- Visual Submit Button -->
+                    <button type="button" onclick="document.getElementById('real-submit').click();" class="checkout-btn w-100 mt-4">
+                        COMPLETE ORDER
+                    </button>
+
+                    <div class="mt-4 text-center">
+                        <p class="small text-muted mb-2">Secure Payments Provided By</p>
+                        <div class="d-flex justify-content-center gap-3 opacity-50">
+                            <i class="fa-brands fa-cc-visa fs-3"></i>
+                            <i class="fa-brands fa-cc-mastercard fs-3"></i>
+                            <i class="fa-brands fa-cc-apple-pay fs-3"></i>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No items found in your order.</p>
+                {% endif %}
+            </div>
         </div>
-
-        <div class="mb-3">
-            {{ form.address.label }}
-            {{ form.address(class="form-control") }}
-        </div>
-
-        {{ form.submit(class="btn btn-success") }}
-
-    </form>
-
+    </div>
 </div>
-
 {% endblock %}

@@ -1,132 +1,231 @@
 {% extends "base.html" %}
 
+{% block title %}Order #{{ order.id }} Management | Admin{% endblock %}
+
 {% block content %}
+<style>
+    .order-mgmt-wrapper {
+        max-width: 1100px;
+        margin: 4rem auto;
+        padding: 0 1.5rem;
+    }
 
-<div class="container py-5">
+    .order-header {
+        margin-bottom: 3rem;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 2rem;
+    }
 
-    <h2>
-        Order #{{ order.id }}
-    </h2>
+    .admin-eyebrow {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #999;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
 
-    <hr>
+    .order-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+    }
 
-    <p>
-        <strong>Name:</strong>
-        {{ order.customer_name }}
-    </p>
+    /* --- Info Cards --- */
+    .mgmt-card {
+        background: white;
+        border: 1px solid #f0f0f0;
+        padding: 2.5rem;
+        height: 100%;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    }
 
-    <p>
-        <strong>Phone:</strong>
-        {{ order.phone }}
-    </p>
+    .section-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #999;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 1.5rem;
+        border-left: 3px solid #c5a059;
+        padding-left: 10px;
+    }
 
-    <p>
-        <strong>Address:</strong>
-        {{ order.address }}
-    </p>
+    .info-group {
+        margin-bottom: 1.5rem;
+    }
 
-    <p>
-        <strong>Status:</strong>
-        {% if order.status == "Pending" %}
-        <span class="badge bg-warning">
+    .info-group label {
+        font-size: 0.8rem;
+        color: #aaa;
+        display: block;
+        margin-bottom: 0.2rem;
+    }
 
-            {% elif order.status == "Processing" %}
-            <span class="badge bg-info">
+    .info-group p {
+        font-weight: 600;
+        color: #121212;
+        margin: 0;
+    }
 
-                {% elif order.status == "Shipped" %}
-                <span class="badge bg-primary">
+    /* --- Status Update Area --- */
+    .status-panel {
+        background-color: #fafafa;
+        padding: 2rem;
+        border: 1px solid #eee;
+    }
 
-                    {% elif order.status == "Delivered" %}
-                    <span class="badge bg-success">
+    .status-pill {
+        display: inline-block;
+        padding: 6px 20px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
 
-                        {% else %}
-                        <span class="badge bg-danger">
-                            {% endif %}
+    .status-pending { background: #fff9e6; color: #d4a017; }
+    .status-processing { background: #e6f7ff; color: #1890ff; }
+    .status-shipped { background: #f9f0ff; color: #722ed1; }
+    .status-delivered { background: #f6ffed; color: #52c41a; }
+    .status-cancelled { background: #fff1f0; color: #f5222d; }
 
-                            {{ order.status }}
+    /* --- Item Table --- */
+    .item-table {
+        margin-top: 3rem;
+        border: 1px solid #eee;
+    }
 
-                        </span>
+    .item-table thead th {
+        background: #fafafa;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 1.2rem;
+        border-bottom: 1px solid #eee;
+    }
 
-                        <form method="POST" action="{{ url_for('admin.update_order_status', id=order.id) }}">
+    .item-table tbody td {
+        padding: 1.2rem;
+        vertical-align: middle;
+    }
 
-                            <div class="row">
+    .grand-total-box {
+        text-align: right;
+        padding: 2rem;
+        background: #121212;
+        color: white;
+    }
+</style>
 
-                                <div class="col-md-4">
+<div class="order-mgmt-wrapper">
+    <!-- Header -->
+    <div class="order-header d-flex justify-content-between align-items-end">
+        <div>
+            <span class="admin-eyebrow">Fulfillment Center</span>
+            <h1 class="order-title display-5">Order #FSHN-{{ order.id }}</h1>
+            <p class="text-muted small mb-0">Placed on {{ order.created_at.strftime('%B %d, %Y at %H:%M') if order.created_at else 'Date Unknown' }}</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark rounded-0 small fw-bold tracking-widest px-4">
+            <i class="fa-solid fa-arrow-left me-2"></i> BACK TO HUB
+        </a>
+    </div>
 
-                                    <select name="status" class="form-select">
+    <div class="row g-4">
+        <!-- Left: Customer & Shipping -->
+        <div class="col-lg-7">
+            <div class="mgmt-card">
+                <span class="section-label">Shipping Details</span>
+                
+                <div class="row">
+                    <div class="col-md-6 info-group">
+                        <label>Customer Name</label>
+                        <p>{{ order.customer_name }}</p>
+                    </div>
+                    <div class="col-md-6 info-group">
+                        <label>Phone Number</label>
+                        <p>{{ order.phone }}</p>
+                    </div>
+                    <div class="col-12 info-group mt-3">
+                        <label>Delivery Address</label>
+                        <p class="lh-base">{{ order.address }}</p>
+                    </div>
+                </div>
 
-                                        <option>Pending</option>
+                <div class="mt-5 p-4 border-top">
+                    <span class="section-label">Customer Note</span>
+                    <p class="small text-muted italic">"No specific instructions provided by the customer."</p>
+                </div>
+            </div>
+        </div>
 
-                                        <option>Processing</option>
+        <!-- Right: Status Control -->
+        <div class="col-lg-5">
+            <div class="mgmt-card">
+                <span class="section-label">Current Status</span>
+                
+                {% set status = order.status|lower %}
+                <span class="status-pill status-{{ status if status in ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] else 'pending' }}">
+                    {{ order.status }}
+                </span>
 
-                                        <option>Shipped</option>
+                <div class="status-panel">
+                    <label class="small fw-bold uppercase tracking-widest mb-3 d-block">Update Fulfillment State</label>
+                    <form method="POST" action="{{ url_for('admin.update_order_status', id=order.id) }}">
+                        <select name="status" class="form-select border-0 shadow-sm p-3 mb-3 small">
+                            <option {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option {% if order.status == 'Processing' %}selected{% endif %}>Processing</option>
+                            <option {% if order.status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                            <option {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                            <option {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                        <button class="btn btn-dark w-100 rounded-0 py-3 fw-bold tracking-widest">
+                            CONFIRM UPDATE
+                        </button>
+                    </form>
+                </div>
 
-                                        <option>Delivered</option>
+                <div class="mt-4 text-center">
+                    <p class="small text-muted"><i class="fa-solid fa-bell me-2"></i> An update notification will be logged.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                                        <option>Cancelled</option>
-
-                                    </select>
-
-                                </div>
-
-                                <div class="col-md-2">
-
-                                    <button class="btn btn-success">
-                                        Update
-                                    </button>
-
-                                </div>
-
-                            </div>
-
-                        </form>
-    </p>
-
-    <p>
-        <strong>Total:</strong>
-        ৳{{ order.total_price }}
-    </p>
-
-    <hr>
-
-    <h4>Items</h4>
-
-    <table class="table">
-
-        <thead>
-            <tr>
-                <th>Product ID</th>
-                <th>Qty</th>
-                <th>Price</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            {% for item in order.items %}
-
-            <tr>
-
-                <td>
-                    {{ item.product_id }}
-                </td>
-
-                <td>
-                    {{ item.quantity }}
-                </td>
-
-                <td>
-                    ৳{{ item.price }}
-                </td>
-
-            </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
+    <!-- Items Table -->
+    <div class="mgmt-card item-table p-0 overflow-hidden mt-5">
+        <div class="p-4 border-bottom">
+            <span class="section-label mb-0">Order Items</span>
+        </div>
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Line Item</th>
+                    <th class="text-center">Quantity</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items %}
+                <tr>
+                    <td>
+                        <span class="fw-bold text-dark">Product ID: #{{ item.product_id }}</span>
+                    </td>
+                    <td class="text-center">x {{ item.quantity }}</td>
+                    <td class="text-end">৳{{ "{:,.2f}".format(item.price) }}</td>
+                    <td class="text-end fw-bold">৳{{ "{:,.2f}".format(item.price * item.quantity) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="grand-total-box">
+            <span class="small text-uppercase tracking-widest opacity-50 d-block mb-1">Grand Total (Net)</span>
+            <h2 class="m-0 fw-bold">৳{{ "{:,.2f}".format(order.total_price) }}</h2>
+        </div>
+    </div>
 </div>
-
 {% endblock %}

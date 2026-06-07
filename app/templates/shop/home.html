@@ -1,69 +1,209 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+    /* --- Modern Hero Section --- */
+    .hero-wrapper {
+        position: relative;
+        height: 85vh;
+        background-color: #F9F9F7; /* Soft Linen color */
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+    }
 
-<section class="hero-section">
-    <div class="container text-center">
-        <h1 class="display-3 fw-bold">
-            Discover Your Style
-        </h1>
+    .hero-content {
+        z-index: 2;
+    }
 
-        <p class="lead">
-            Premium fashion collection for modern lifestyles
-        </p>
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(3rem, 8vw, 6rem);
+        line-height: 0.9;
+        letter-spacing: -2px;
+        margin-bottom: 1.5rem;
+    }
 
-        <a href="#" class="btn btn-dark btn-lg">
-            Shop Now
-        </a>
+    .hero-subtitle {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        color: #666;
+        margin-bottom: 2rem;
+    }
+
+    /* --- Product Gallery --- */
+    .section-header {
+        margin-bottom: 4rem;
+    }
+
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+    }
+
+    .product-item {
+        position: relative;
+        margin-bottom: 4rem;
+        transition: all 0.4s ease;
+    }
+
+    .product-image-wrapper {
+        position: relative;
+        aspect-ratio: 3 / 4; /* Professional fashion ratio */
+        overflow: hidden;
+        background-color: #f5f5f5;
+        margin-bottom: 1.2rem;
+    }
+
+    .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .product-item:hover .product-img {
+        transform: scale(1.08);
+    }
+
+    /* --- Floating Wishlist --- */
+    .wishlist-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 5;
+        background: white;
+        border: none;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    .product-item:hover .wishlist-btn {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* --- Info Overlay --- */
+    .product-info {
+        text-align: center;
+    }
+
+    .product-name {
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .product-price {
+        font-size: 0.9rem;
+        color: #777;
+    }
+
+    .view-btn-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 15px;
+        background: rgba(18, 18, 18, 0.8);
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        transform: translateY(100%);
+        transition: transform 0.4s ease;
+    }
+
+    .product-item:hover .view-btn-overlay {
+        transform: translateY(0);
+    }
+
+    .btn-luxury {
+        background-color: #121212;
+        color: white;
+        padding: 15px 40px;
+        border-radius: 0;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border: none;
+        transition: opacity 0.3s;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-wrapper">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content text-lg-start text-center">
+                <p class="hero-subtitle" data-aos="fade-up">New Collection 2026</p>
+                <h1 class="hero-title" data-aos="fade-up" data-aos-delay="100">
+                    Discover Your <br><span class="italic">Signature</span> Style
+                </h1>
+                <p class="lead mb-5 text-muted w-75 mx-lg-0 mx-auto">
+                    A curated selection of premium pieces designed for the modern lifestyle.
+                </p>
+                <a href="#featured" class="btn btn-luxury">Shop The Collection</a>
+            </div>
+            <!-- Decorative image for Hero (Optional) -->
+            <div class="col-lg-6 d-none d-lg-block">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1000" class="img-fluid shadow-lg" style="border-radius: 200px 200px 0 0; height: 70vh; object-fit: cover;">
+            </div>
+        </div>
     </div>
 </section>
 
-<section class="container py-5">
+<!-- Featured Products -->
+<section id="featured" class="container py-5 mt-5">
 
-    <div class="text-center mb-5">
-        <h2>Featured Products</h2>
+    <div class="section-header text-center">
+        <h2 class="section-title">FEATURED PIECES</h2>
+        <div class="mx-auto bg-dark mt-3" style="width: 40px; height: 2px;"></div>
     </div>
 
-    <div class="row">
+    <div class="row g-4">
 
         {% for product in products %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="product-item">
+                <!-- Wishlist -->
+                <a href="{{ url_for('shop.add_to_wishlist', id=product.id) }}" class="wishlist-btn text-danger">
+                    <i class="fa-regular fa-heart"></i>
+                </a>
 
-        <div class="col-md-3 mb-4">
-
-            <div class="card h-100 shadow-sm">
-
-                {% if product.image %}
-                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" class="card-img-top">
-                {% else %}
-                <img src="https://picsum.photos/400/500" class="card-img-top">
-                {% endif %}
-
-                <div class="card-body">
-
-                    <h5>
-                        {{ product.name }}
-                    </h5>
-
-                    <p class="fw-bold">
-                        ৳{{ product.price }}
-                    </p>
-
-                    <a href="/product/{{ product.id }}" class="btn btn-dark w-100">
-                        View Product
-                    </a>
-                    <a href="{{ url_for(
- 'shop.add_to_wishlist',
- id=product.id
- ) }}" class="btn btn-outline-danger">
-                        ❤️
-                    </a>
-
+                <!-- Image -->
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ url_for('static', filename='uploads/' + product.image) }}" class="product-img">
+                    {% else %}
+                    <img src="https://picsum.photos/seed/{{product.id}}/600/800" class="product-img">
+                    {% endif %}
+                    
+                    <a href="/product/{{ product.id }}" class="view-btn-overlay">QUICK VIEW</a>
                 </div>
 
+                <!-- Info -->
+                <div class="product-info">
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-price">৳{{ "{:,.2f}".format(product.price) }}</div>
+                </div>
             </div>
-
         </div>
-
         {% endfor %}
 
     </div>

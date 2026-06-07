@@ -1,49 +1,169 @@
 {% extends "base.html" %}
 
+{% block title %}My Wishlist | FASHION HUB{% endblock %}
+
 {% block content %}
+<style>
+    .wishlist-wrapper {
+        padding-top: 5rem;
+        padding-bottom: 5rem;
+    }
 
-<div class="container py-5">
+    .wishlist-header {
+        margin-bottom: 5rem;
+        text-align: center;
+    }
 
-    <h2>My Wishlist</h2>
+    .wishlist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 3rem;
+    }
 
-    <div class="row">
+    .wishlist-item {
+        position: relative;
+        transition: all 0.4s ease;
+    }
 
-    {% for item in items %}
+    .image-container {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        background-color: #f8f8f8;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
 
-        <div class="col-md-3">
+    .wishlist-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
 
-            <div class="card">
+    .wishlist-item:hover .wishlist-img {
+        transform: scale(1.05);
+    }
 
-                <div class="card-body">
+    /* --- Remove Button --- */
+    .btn-remove-wish {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 10;
+        background: white;
+        color: #121212;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        opacity: 0;
+        transform: translateY(-5px);
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
 
-                    <h5>
-                        {{ item.product.name }}
-                    </h5>
+    .wishlist-item:hover .btn-remove-wish {
+        opacity: 1;
+        transform: translateY(0);
+    }
 
-                    <p>
-                        ৳{{ item.product.price }}
-                    </p>
+    .btn-remove-wish:hover {
+        background-color: #121212;
+        color: white;
+    }
 
-                    <a
-                        href="{{ url_for(
-                            'shop.product_detail',
-                            id=item.product.id
-                        ) }}"
-                        class="btn btn-dark"
-                    >
-                        View
-                    </a>
+    /* --- Info Section --- */
+    .item-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        color: #121212;
+    }
 
-                </div>
+    .item-price {
+        font-size: 0.9rem;
+        color: #777;
+        margin-bottom: 1.2rem;
+        display: block;
+    }
 
-            </div>
+    .btn-view-item {
+        background-color: #121212;
+        color: white;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        padding: 12px 0;
+        width: 100%;
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        transition: opacity 0.3s;
+    }
 
-        </div>
+    .btn-view-item:hover {
+        opacity: 0.8;
+        color: white;
+    }
 
-    {% endfor %}
+    .empty-state {
+        padding: 8rem 0;
+        text-align: center;
+    }
+</style>
 
+<div class="container wishlist-wrapper">
+    <!-- Header -->
+    <div class="wishlist-header">
+        <h1 class="display-4 fw-bold" style="font-family: 'Playfair Display', serif;">YOUR WISHLIST</h1>
+        <p class="text-muted small uppercase tracking-widest">A curated selection of your favorite pieces</p>
     </div>
 
-</div>
+    {% if items %}
+        <div class="wishlist-grid">
+            {% for item in items %}
+            <div class="wishlist-item">
+                <!-- Remove Icon (Assume you have a route to remove items) -->
+                <a href="#" class="btn-remove-wish" title="Remove from wishlist">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
 
+                <!-- Product Visual -->
+                <div class="image-container">
+                    {% if item.product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + item.product.image) }}" class="wishlist-img">
+                    {% else %}
+                        <img src="https://picsum.photos/seed/{{item.product.id}}/600/800" class="wishlist-img">
+                    {% endif %}
+                </div>
+
+                <!-- Product Info -->
+                <div class="text-center">
+                    <h3 class="item-name">{{ item.product.name }}</h3>
+                    <span class="item-price">৳{{ "{:,.2f}".format(item.product.price) }}</span>
+                    
+                    <a href="{{ url_for('shop.product_detail', id=item.product.id) }}" class="btn-view-item">
+                        Explore Piece
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <i class="fa-regular fa-heart display-1 text-light mb-4" style="font-size: 6rem; opacity: 0.3;"></i>
+            <h3 class="fw-light mb-4">Your wishlist is waiting to be filled.</h3>
+            <p class="text-muted mb-5">Explore our latest collections and save the pieces you love.</p>
+            <a href="/" class="btn btn-dark px-5 py-3 rounded-0 fw-bold tracking-widest">BROWSE COLLECTIONS</a>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}
